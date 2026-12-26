@@ -156,7 +156,7 @@ var DAYS=[
   {g:"A1",n:"משיכה עליונה (פולי) באחיזה ניטרלית או רחבה",en:"Lat pulldown neutral grip",s:4,r:"6–10",h:"טופ סט כבד 6–8, אחריו ירידה 8–10. בלי נדנוד."},
   {g:"A2",n:"הרמות צד בכבל",en:"Cable lateral raise",s:3,r:"12–20",h:"משקל קל, מתח רציף. אם הכתף מציקה, מדלגים."},
   {g:"B1",n:"חתירה בכבל בישיבה",en:"Seated cable row",s:3,r:"8–12",h:"עצירה של שנייה בהתכווצות. כשמגיעים ל־12 בכל הסטים – מעלים משקל."},
-  {g:"B2",n:"גשר ישבן (על הרצפה, עם משקולת על האגן)",en:"Dumbbell glute bridge",s:2,r:"10–15",h:"עצירה של שנייה למעלה. כאן הרגליים, באמצע האימון."},
+  {g:"B2",n:"כפיפת ברך בישיבה או בשכיבה (המסטרינג)",en:"Seated leg curl machine",s:2,r:"10–12",h:"טמפו איטי בירידה. כאן הרגליים, באמצע האימון."},
   {g:"C1",n:"חתירה נתמכת חזה (מכונה / משקולות)",en:"Chest supported row",s:2,r:"10–12",h:"הגב מוגן, הטכניקה נקייה."},
   {g:"C2",n:"פרפר אחורי (כתף אחורית)",en:"Reverse pec deck rear delt fly",s:3,r:"12–15",h:"משקל קל, תנועה נקייה."},
   {g:"D1",n:"כפיפת מרפק בכבל",en:"Cable biceps curl",s:3,r:"10–15",h:"בלי נדנוד."},
@@ -268,6 +268,19 @@ var LS="fit_tracker_v1";
 function blank(){return {v:2,ts:0,w:{},m:{},bw:[],ms:[],flags:{}}}
 function hasData(r){return !!r&&(r.done||!!r.note||Object.keys(r.sets||{}).some(function(k){var q=r.sets[k];return q&&(q.d||q.w||q.r)}))}
 function migrate(o){
+  o=migrateV2(o);
+  if(!o.vb){
+    Object.keys(o.w||{}).forEach(function(k){
+      if(k.split("|")[1]!=="PB")return;
+      var r=o.w[k];if(!r||!r.sets)return;
+      var has=Object.keys(r.sets).some(function(q){return q.indexOf("3_")===0});
+      if(has){if(!r.ex)r.ex={};if(!r.ex[3])r.ex[3]="גשר ישבן (על הרצפה, עם משקולת על האגן)"}
+    });
+    o.vb=1;
+  }
+  return o;
+}
+function migrateV2(o){
   if(o.v>=2)return o;
   var nw={};
   Object.keys(o.w||{}).forEach(function(k){
